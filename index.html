@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>Spark Journal</title>
+<meta name="description" content="Daily reflection: notice what gives you energy at work and what drains it. Your entries stay on your device.">
+<meta name="theme-color" content="#F6F1EA">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Spark">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/favicon.png">
+<style>
+  :root{
+    --bg:#F6F1EA; --card:#FFFFFF; --ink:#2B2622; --muted:#7A716A; --line:#E6DDD2;
+    --accent:#D9822B; --accent-soft:#FBEBD9; --good:#3E8E6E; --good-soft:#E1F1EA;
+    --drain:#B5534A; --drain-soft:#F6E2DF;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{-webkit-text-size-adjust:100%}
+  html,body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Google Sans","Roboto",system-ui,sans-serif;font-size:16px;line-height:1.45}
+  main{padding:calc(16px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(96px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));max-width:640px;margin:0 auto}
+  h1{font-size:24px;margin:4px 0 2px;font-weight:700;letter-spacing:-.2px}
+  h2{font-size:17px;margin:22px 0 8px;font-weight:700}
+  .sub{color:var(--muted);font-size:14px;margin:0 0 14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0}
+  .row{display:flex;align-items:center;gap:8px}
+  .between{justify-content:space-between}
+  textarea,input[type=text]{width:100%;border:1px solid var(--line);border-radius:12px;padding:10px 12px;
+    font:inherit;color:inherit;background:#FFFCF8;resize:none;outline:none;min-height:44px}
+  textarea:focus,input:focus{border-color:var(--accent);background:#fff}
+  label.q{display:block;font-weight:600;margin:0 0 8px;font-size:15px}
+  .hint{color:var(--muted);font-size:13px;margin:-4px 0 8px}
+  button{font:inherit;border:0;border-radius:12px;padding:10px 14px;background:var(--accent);color:#fff;font-weight:600}
+  button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+  button.small{padding:6px 10px;font-size:14px}
+  .iconbtn{background:transparent;color:var(--ink);border:1px solid var(--line);width:40px;height:40px;padding:0;border-radius:50%;font-size:18px}
+  .scale{display:flex;gap:6px}
+  .scale button{flex:1;background:#FFFCF8;color:var(--ink);border:1px solid var(--line);padding:10px 0;font-size:20px}
+  .scale button.on{background:var(--accent-soft);border-color:var(--accent)}
+  .gave{border-left:4px solid var(--good)}
+  .took{border-left:4px solid var(--drain)}
+  .tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;background:var(--accent-soft);color:#8A4E12;font-weight:600}
+  .saved{font-size:12px;color:var(--muted);min-height:16px;text-align:right}
+  nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:flex;
+    padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+  nav button{flex:1;background:transparent;color:var(--muted);padding:6px 0;border-radius:10px;font-size:12px;font-weight:600}
+  nav button span{display:block;font-size:20px;line-height:1.2}
+  nav button.on{color:var(--accent);background:var(--accent-soft)}
+  .stat{flex:1;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 4px}
+  .stat b{display:block;font-size:22px}
+  .stat small{color:var(--muted);font-size:12px}
+  .bars{display:flex;align-items:flex-end;gap:4px;height:90px;margin-top:8px}
+  .bar{flex:1;background:var(--accent);border-radius:4px 4px 0 0;min-height:2px;opacity:.85}
+  .bar.empty{background:var(--line);opacity:1}
+  .barlabels{display:flex;gap:4px;font-size:10px;color:var(--muted);margin-top:4px}
+  .barlabels span{flex:1;text-align:center}
+  .item{padding:10px 0;border-bottom:1px solid var(--line)}
+  .item:last-child{border-bottom:0}
+  .item .d{font-size:12px;color:var(--muted)}
+  .pill-row{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin:6px 0}
+  .pill{white-space:nowrap;background:#fff;border:1px solid var(--line);color:var(--ink);padding:6px 12px;border-radius:99px;font-size:13px;font-weight:600}
+  .pill.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .exp{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+  .exp:last-child{border-bottom:0}
+  .check{width:26px;height:26px;border-radius:8px;border:2px solid var(--line);flex:none;background:#fff;padding:0;color:#fff;font-size:15px}
+  .check.on{background:var(--good);border-color:var(--good)}
+  .exp.done .t{text-decoration:line-through;color:var(--muted)}
+  .guide p{margin:0 0 10px}
+  .guide ul{padding-left:20px;margin:6px 0 10px}
+  .guide li{margin-bottom:6px}
+  .prompt{background:var(--accent-soft);border-radius:14px;padding:12px 14px;margin:10px 0;font-size:15px}
+  .empty{color:var(--muted);text-align:center;padding:18px 8px;font-size:14px}
+  .hidden{display:none}
+  .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:#fff;
+    padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+  .toast.show{opacity:1}
+  .banner{background:#fff;border:1px solid var(--accent);border-radius:16px;padding:12px 14px;margin:0 0 12px;font-size:14px}
+  .banner b{display:block;margin-bottom:2px;font-size:15px}
+  .banner .row{margin-top:8px}
+  .shareicon{display:inline-block;border:1.5px solid currentColor;border-radius:4px;width:14px;height:14px;position:relative;vertical-align:-2px;margin:0 2px}
+  .shareicon:after{content:"↑";position:absolute;top:-9px;left:2px;font-size:12px;font-weight:700}
+  details summary{cursor:pointer;font-weight:600;list-style:none}
+  details summary::-webkit-details-marker{display:none}
+  details summary::after{content:"▾";float:right;color:var(--muted)}
+  details[open] summary::after{content:"▴"}
+</style>
+</head>
+<body>
+<main>
+
+<!-- TODAY -->
+<section id="v-today">
+  <div class="banner hidden" id="iosBanner">
+    <b>Install on your iPhone</b>
+    In Safari, tap <span class="shareicon"></span> <b style="display:inline">Share</b>, then <b style="display:inline">Add to Home Screen</b>. Your entries are kept safer there than in a browser tab, and it works offline.
+    <div class="row"><button class="ghost small" onclick="dismissBanner('iosBanner')">Got it</button></div>
+  </div>
+  <div class="banner hidden" id="installBanner">
+    <b>Install Spark Journal</b>
+    Add it to your home screen so it opens like an app and works offline.
+    <div class="row"><button class="small" onclick="doInstall()">Install</button><button class="ghost small" onclick="dismissBanner('installBanner')">Not now</button></div>
+  </div>
+  <div class="banner hidden" id="backupBanner">
+    <b>Time for a backup</b>
+    Your entries live only on this device. Save a copy so you don't lose them.
+    <div class="row"><button class="small" onclick="exportJson()">Export backup</button><button class="ghost small" onclick="dismissBanner('backupBanner')">Later</button></div>
+  </div>
+  <div class="row between">
+    <button class="iconbtn" onclick="shiftDay(-1)" aria-label="Previous day">‹</button>
+    <div style="text-align:center;flex:1">
+      <h1 id="dayTitle">Today</h1>
+      <div class="sub" id="dayDate" style="margin:0"></div>
+    </div>
+    <button class="iconbtn" id="nextBtn" onclick="shiftDay(1)" aria-label="Next day">›</button>
+  </div>
+
+  <div class="prompt" id="dailyPrompt"></div>
+
+  <div class="card">
+    <label class="q">How was your energy today?</label>
+    <div class="scale" id="energyScale"></div>
+  </div>
+
+  <div class="card gave">
+    <label class="q">One moment that gave me energy</label>
+    <textarea data-f="gave" rows="2" placeholder="e.g. Solving the reconciliation puzzle before lunch"></textarea>
+  </div>
+  <div class="card took">
+    <label class="q">One moment that took energy away</label>
+    <textarea data-f="took" rows="2" placeholder="e.g. Chasing the same invoice approvals again"></textarea>
+  </div>
+
+  <h2>Reflection questions</h2>
+  <p class="sub">Answer one or all. Skipping is fine; a short line beats nothing.</p>
+  <div id="qList"></div>
+
+  <div class="card">
+    <label class="q">Anything else on my mind</label>
+    <textarea data-f="note" rows="2" placeholder="Free notes"></textarea>
+  </div>
+  <div class="saved" id="savedMsg"></div>
+</section>
+
+<!-- PATTERNS -->
+<section id="v-patterns" class="hidden">
+  <h1>Patterns</h1>
+  <p class="sub">What keeps giving and taking energy shows up here over time.</p>
+  <div class="row" id="stats"></div>
+
+  <div class="card">
+    <div class="row between"><b>Energy, last 14 days</b><span class="tag" id="avgTag"></span></div>
+    <div class="bars" id="bars"></div>
+    <div class="barlabels" id="barLabels"></div>
+  </div>
+
+  <h2>Look back by topic</h2>
+  <div class="pill-row" id="topicPills"></div>
+  <div class="card" id="topicList"></div>
+</section>
+
+<!-- EXPERIMENTS -->
+<section id="v-exp" class="hidden">
+  <h1>Small experiments</h1>
+  <p class="sub">Interest often comes back through doing. Try something small, then note how it felt.</p>
+  <div class="card">
+    <div class="row">
+      <input type="text" id="expInput" placeholder="e.g. Help on the new reporting project">
+      <button onclick="addExp()">Add</button>
+    </div>
+    <div class="pill-row" id="expIdeas" style="margin-top:10px"></div>
+  </div>
+  <div class="card" id="expList"></div>
+</section>
+
+<!-- GUIDE -->
+<section id="v-guide" class="hidden guide">
+  <h1>Why the spark fades</h1>
+  <p class="sub">People rarely lose their passion completely. More often it gets buried.</p>
+  <div class="card">
+    <ul>
+      <li><b>Exhaustion.</b> Long stress switches the brain into survival mode. Everything becomes "something to get through", even things you used to enjoy. Burnout flattens enjoyment itself.</li>
+      <li><b>Routine.</b> Years of the same tasks remove the learning and challenge that made work exciting. The work didn't change; it stopped being new.</li>
+      <li><b>Life changes.</b> Family, moving country, money pressure, getting older. What fit at 25 may not fit at 36, and that's growth, not failure.</li>
+      <li><b>Duty taking over.</b> When work is mainly about bills or other people's expectations, the personal reason fades.</li>
+      <li><b>Never having had one.</b> Many people never had a single passion. They had interest, energy and progress, and losing those feels like losing something.</li>
+    </ul>
+  </div>
+  <h2>How to use this app</h2>
+  <div class="card">
+    <ul>
+      <li><b>Notice energy, not just thoughts.</b> Each day, log one moment that gave energy and one that took it. Patterns appear within one or two weeks.</li>
+      <li><b>Small questions beat big ones.</b> "What's my passion?" is too big. The concrete questions are easier to answer honestly.</li>
+      <li><b>Small experiments beat big decisions.</b> Try a different task, a new project, a skill, or a talk with someone whose role sounds interesting.</li>
+      <li><b>Rest comes first.</b> If you're exhausted, none of this will feel meaningful yet. Sometimes the spark comes back by itself once the pressure drops.</li>
+    </ul>
+  </div>
+
+  <h2>Backup</h2>
+  <div class="card">
+    <p class="sub" style="margin-bottom:10px">Your entries are stored only on this device, in this app's local storage. They are never sent to a server: there is no account, no tracking, and it isn't linked to any organisation. If you delete the app from your home screen, clear website data, or lose your phone, your entries are gone, so export a backup regularly (e.g. to Files, iCloud Drive, or email to yourself).</p>
+    <p class="sub" id="lastExport" style="margin:-4px 0 10px"></p>
+    <div class="row">
+      <button onclick="exportJson()">Export backup</button>
+      <button class="ghost" onclick="exportText()">Share as text</button>
+    </div>
+    <details style="margin-top:14px">
+      <summary>Restore from backup</summary>
+      <p class="sub" style="margin:8px 0">Choose a backup file, or paste the backup text below. This merges with what's already here.</p>
+      <input type="file" id="importFile" accept=".json,application/json,text/plain" onchange="importFile(this)" style="margin-bottom:8px;font-size:14px">
+      <textarea id="importBox" rows="4" placeholder='{"entries":...}'></textarea>
+      <button style="margin-top:8px" onclick="importJson()">Restore pasted text</button>
+    </details>
+  </div>
+  <p class="sub" style="text-align:center;margin-top:20px">Spark Journal 1.1 (web) · works offline · nothing leaves your device</p>
+</section>
+
+</main>
+
+<nav>
+  <button data-v="today" class="on" onclick="go('today')"><span>✎</span>Today</button>
+  <button data-v="patterns" onclick="go('patterns')"><span>▥</span>Patterns</button>
+  <button data-v="exp" onclick="go('exp')"><span>⚗</span>Experiments</button>
+  <button data-v="guide" onclick="go('guide')"><span>☀</span>Guide</button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script>
+const QUESTIONS = [
+  {id:"flow",   short:"Time flew",   text:"Think of a day at work when time flew. What were you doing?"},
+  {id:"unseen", short:"Unchecked",   text:"Which task would you happily do even if nobody checked it?"},
+  {id:"proud",  short:"Proud",       text:"When did you last feel proud of something you did? What was it?"},
+  {id:"askme",  short:"Asked for",   text:"What do colleagues come to you for?"},
+  {id:"before", short:"Used to love",text:"What did you enjoy as a child, or before this job, that you don't do anymore?"},
+  {id:"drain",  short:"Opposite",    text:"What drains you most, and what's the opposite of that?"}
+];
+const PROMPTS = [
+  "Rest comes first. If today was heavy, one honest line is enough.",
+  "Notice energy, not just thoughts. What actually lifted you today?",
+  "Small experiments beat big decisions. What tiny thing could you try this week?",
+  "Interest often comes back through doing, not before it.",
+  "Something that fit at 25 may not fit at 36. That's growth, not failure.",
+  "Look for patterns, not perfect answers.",
+  "Was there a moment today you forgot to check the time?"
+];
+const EXP_IDEAS = ["Take on a different type of task","Help on a new project","Learn one new skill",
+  "Talk to someone in a role that sounds interesting","Teach a colleague something","Automate a boring task"];
+const FACES = ["😩","😕","😐","🙂","😄"];
+
+let db = {entries:{}, experiments:[], lastExport:0, dismissed:{}};
+let cur = todayKey();
+let lastToday = cur;
+let saveTimer = null;
+let topic = "gave";
+
+function pad(n){return String(n).padStart(2,"0")}
+function keyOf(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
+function todayKey(){return keyOf(new Date())}
+function parseKey(k){const [y,m,d]=k.split("-").map(Number);return new Date(y,m-1,d)}
+function esc(s){return String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function fmt(k,opts){return parseKey(k).toLocaleDateString(undefined,opts||{weekday:"long",day:"numeric",month:"long"})}
+
+function load(){
+  let raw="";
+  try{ raw = window.Android ? Android.load() : localStorage.getItem("spark")||""; }catch(e){}
+  if(raw){ try{ const d=JSON.parse(raw); db={entries:d.entries||{}, experiments:d.experiments||[], lastExport:d.lastExport||0, dismissed:d.dismissed||{}}; }catch(e){} }
+}
+function persist(){
+  const s=JSON.stringify(db);
+  let ok=true;
+  try{ if(window.Android) ok=Android.save(s); else localStorage.setItem("spark",s); }catch(e){ok=false}
+  document.getElementById("savedMsg").textContent = ok ? "Saved ✓" : "Could not save";
+}
+function scheduleSave(){
+  document.getElementById("savedMsg").textContent="Saving…";
+  clearTimeout(saveTimer); saveTimer=setTimeout(persist,500);
+}
+function entry(k,create){
+  if(!db.entries[k] && create) db.entries[k]={answers:{}};
+  return db.entries[k];
+}
+function hasContent(e){
+  if(!e) return false;
+  if(e.energy||e.gave||e.took||e.note) return true;
+  return Object.values(e.answers||{}).some(v=>v&&v.trim());
+}
+function cleanup(k){ const e=db.entries[k]; if(e && !hasContent(e)) delete db.entries[k]; }
+
+function toast(msg){const t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),1800)}
+
+function autosize(t){t.style.height="auto";t.style.height=(t.scrollHeight+2)+"px"}
+
+/* ---------- TODAY ---------- */
+function buildToday(){
+  const ql=document.getElementById("qList");
+  ql.innerHTML = QUESTIONS.map(q=>`<div class="card"><label class="q">${esc(q.text)}</label>
+     <textarea data-q="${q.id}" rows="2" placeholder="Your answer"></textarea></div>`).join("");
+  document.querySelectorAll("#v-today textarea").forEach(t=>{
+    t.addEventListener("input",()=>{
+      const e=entry(cur,true);
+      if(t.dataset.q) e.answers[t.dataset.q]=t.value; else e[t.dataset.f]=t.value;
+      e.updated=Date.now(); cleanup(cur); autosize(t); scheduleSave();
+    });
+  });
+  const sc=document.getElementById("energyScale");
+  sc.innerHTML=FACES.map((f,i)=>`<button data-e="${i+1}" aria-label="Energy ${i+1}">${f}</button>`).join("");
+  sc.querySelectorAll("button").forEach(b=>b.onclick=()=>{
+    const e=entry(cur,true); const v=Number(b.dataset.e);
+    e.energy = e.energy===v ? 0 : v; e.updated=Date.now(); cleanup(cur);
+    renderEnergy(); scheduleSave();
+  });
+}
+function renderEnergy(){
+  const e=entry(cur)||{};
+  document.querySelectorAll("#energyScale button").forEach(b=>b.classList.toggle("on",Number(b.dataset.e)===e.energy));
+}
+function renderToday(){
+  const e=entry(cur)||{answers:{}};
+  const t=todayKey();
+  const diff=Math.round((parseKey(t)-parseKey(cur))/86400000);
+  document.getElementById("dayTitle").textContent = diff===0?"Today":diff===1?"Yesterday":fmt(cur,{weekday:"long"});
+  document.getElementById("dayDate").textContent = fmt(cur,{day:"numeric",month:"long",year:"numeric"});
+  document.getElementById("nextBtn").style.visibility = cur>=t ? "hidden":"visible";
+  const dayNum=Math.floor(parseKey(cur).getTime()/86400000);
+  document.getElementById("dailyPrompt").textContent = PROMPTS[((dayNum%PROMPTS.length)+PROMPTS.length)%PROMPTS.length];
+  document.querySelectorAll("#v-today textarea").forEach(ta=>{
+    ta.value = ta.dataset.q ? ((e.answers||{})[ta.dataset.q]||"") : (e[ta.dataset.f]||"");
+    autosize(ta);
+  });
+  renderEnergy();
+  document.getElementById("savedMsg").textContent = hasContent(e) ? "Saved ✓" : "";
+}
+function shiftDay(n){
+  const d=parseKey(cur); d.setDate(d.getDate()+n);
+  const k=keyOf(d); if(k>todayKey()) return;
+  cur=k; renderToday(); window.scrollTo(0,0);
+}
+
+/* ---------- PATTERNS ---------- */
+function streak(){
+  let n=0; const d=new Date();
+  if(!hasContent(db.entries[keyOf(d)])) d.setDate(d.getDate()-1);
+  while(hasContent(db.entries[keyOf(d)])){n++; d.setDate(d.getDate()-1);}
+  return n;
+}
+function renderPatterns(){
+  const keys=Object.keys(db.entries).filter(k=>hasContent(db.entries[k])).sort().reverse();
+  const energies=keys.map(k=>db.entries[k].energy).filter(Boolean);
+  const avg=energies.length?(energies.reduce((a,b)=>a+b,0)/energies.length):0;
+  document.getElementById("stats").innerHTML=
+    `<div class="stat"><b>${keys.length}</b><small>days logged</small></div>
+     <div class="stat"><b>${streak()}</b><small>day streak</small></div>
+     <div class="stat"><b>${avg?FACES[Math.round(avg)-1]:"–"}</b><small>avg energy</small></div>`;
+  // bars
+  let bars="",labels="",sum=0,cnt=0;
+  for(let i=13;i>=0;i--){
+    const d=new Date(); d.setDate(d.getDate()-i); const k=keyOf(d);
+    const v=(db.entries[k]||{}).energy||0;
+    if(v){sum+=v;cnt++}
+    bars+=`<div class="bar ${v?"":"empty"}" style="height:${v?v*20:4}%"></div>`;
+    labels+=`<span>${"SMTWTFS"[d.getDay()]}</span>`;
+  }
+  document.getElementById("bars").innerHTML=bars;
+  document.getElementById("barLabels").innerHTML=labels;
+  document.getElementById("avgTag").textContent = cnt?("avg "+(sum/cnt).toFixed(1)+" / 5"):"no data yet";
+  // topics
+  const topics=[{id:"gave",short:"Gave energy"},{id:"took",short:"Took energy"}].concat(QUESTIONS).concat([{id:"note",short:"Notes"}]);
+  document.getElementById("topicPills").innerHTML=topics.map(t=>
+    `<button class="pill ${t.id===topic?"on":""}" onclick="setTopic('${t.id}')">${esc(t.short)}</button>`).join("");
+  const q=QUESTIONS.find(x=>x.id===topic);
+  const items=keys.map(k=>{
+    const e=db.entries[k]; const v = q ? (e.answers||{})[topic] : e[topic];
+    return v&&v.trim()?{k,v}:null;
+  }).filter(Boolean);
+  const head = q?`<p class="hint" style="margin:0 0 6px">${esc(q.text)}</p>`:"";
+  document.getElementById("topicList").innerHTML = head + (items.length
+    ? items.map(it=>`<div class="item" onclick="openDay('${it.k}')"><div class="d">${fmt(it.k,{weekday:"short",day:"numeric",month:"short"})}</div>${esc(it.v).replace(/\n/g,"<br>")}</div>`).join("")
+    : `<div class="empty">Nothing here yet. Answers you write will collect here so you can spot what repeats.</div>`);
+}
+function setTopic(t){topic=t;renderPatterns()}
+function openDay(k){cur=k;go("today")}
+
+/* ---------- EXPERIMENTS ---------- */
+function renderExp(){
+  document.getElementById("expIdeas").innerHTML=EXP_IDEAS.map(i=>`<button class="pill" onclick="addExp(${JSON.stringify(i).replace(/"/g,"&quot;")})">+ ${esc(i)}</button>`).join("");
+  const list=db.experiments.slice().sort((a,b)=>(a.done-b.done)||(b.created-a.created));
+  document.getElementById("expList").innerHTML = list.length ? list.map(x=>`
+    <div class="exp ${x.done?"done":""}">
+      <button class="check ${x.done?"on":""}" onclick="toggleExp(${x.id})">${x.done?"✓":""}</button>
+      <div style="flex:1">
+        <div class="t"><b>${esc(x.text)}</b></div>
+        <div class="d" style="font-size:12px;color:var(--muted)">Added ${fmt(keyOf(new Date(x.created)),{day:"numeric",month:"short"})}</div>
+        <textarea rows="1" placeholder="How did it feel? Energy up or down?" oninput="noteExp(${x.id},this)" style="margin-top:6px;font-size:14px">${esc(x.note)}</textarea>
+      </div>
+      <button class="iconbtn" style="width:32px;height:32px;font-size:14px" onclick="delExp(${x.id})" aria-label="Delete">✕</button>
+    </div>`).join("")
+    : `<div class="empty">No experiments yet. Pick one idea above or write your own.</div>`;
+  document.querySelectorAll("#expList textarea").forEach(autosize);
+}
+function addExp(text){
+  const inp=document.getElementById("expInput");
+  text=(text||inp.value).trim(); if(!text) return;
+  db.experiments.push({id:Date.now(),text,note:"",done:false,created:Date.now()});
+  inp.value=""; persist(); renderExp(); toast("Experiment added");
+}
+function toggleExp(id){const x=db.experiments.find(e=>e.id===id); x.done=!x.done; persist(); renderExp()}
+function noteExp(id,el){const x=db.experiments.find(e=>e.id===id); x.note=el.value; autosize(el); clearTimeout(saveTimer); saveTimer=setTimeout(persist,500)}
+function delExp(id){ if(!confirmDel()) return; db.experiments=db.experiments.filter(e=>e.id!==id); persist(); renderExp()}
+let delArm=0;
+function confirmDel(){ if(Date.now()-delArm<2500){delArm=0;return true} delArm=Date.now(); toast("Tap ✕ again to delete"); return false }
+
+/* ---------- BACKUP ---------- */
+async function shareFile(name, text, mime){
+  try{
+    const file=new File([text],name,{type:mime});
+    if(navigator.canShare && navigator.canShare({files:[file]})){ await navigator.share({files:[file],title:name}); return true; }
+  }catch(e){ if(e && e.name==="AbortError") return false; }
+  const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([text],{type:mime}));
+  a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
+  return true;
+}
+async function exportJson(){
+  const s=JSON.stringify({app:"spark-journal",version:1,exported:new Date().toISOString(),entries:db.entries,experiments:db.experiments});
+  let ok;
+  if(window.Android){ Android.share("Spark Journal backup "+todayKey(), s); ok=true; }
+  else ok=await shareFile("spark-journal-backup-"+todayKey()+".json", s, "application/json");
+  if(ok){ db.lastExport=Date.now(); persist(); dismissBanner("backupBanner",true); renderLastExport(); }
+}
+function exportText(){
+  const keys=Object.keys(db.entries).filter(k=>hasContent(db.entries[k])).sort();
+  let out="SPARK JOURNAL\n\n";
+  keys.forEach(k=>{
+    const e=db.entries[k]; out+="== "+fmt(k,{weekday:"short",day:"numeric",month:"short",year:"numeric"})+" ==\n";
+    if(e.energy) out+="Energy: "+e.energy+"/5\n";
+    if(e.gave) out+="+ Gave energy: "+e.gave+"\n";
+    if(e.took) out+="- Took energy: "+e.took+"\n";
+    QUESTIONS.forEach(q=>{const a=(e.answers||{})[q.id]; if(a&&a.trim()) out+="Q: "+q.text+"\nA: "+a+"\n";});
+    if(e.note) out+="Note: "+e.note+"\n";
+    out+="\n";
+  });
+  if(db.experiments.length){ out+="== Experiments ==\n"; db.experiments.forEach(x=>out+=(x.done?"[x] ":"[ ] ")+x.text+(x.note?" - "+x.note:"")+"\n"); }
+  if(window.Android) Android.share("Spark Journal", out); else shareFile("spark-journal-"+todayKey()+".txt", out, "text/plain");
+}
+function importFile(inp){
+  const f=inp.files&&inp.files[0]; if(!f) return;
+  const r=new FileReader(); r.onload=()=>{document.getElementById("importBox").value=r.result; importJson(); inp.value="";}; r.readAsText(f);
+}
+function importJson(){
+  const box=document.getElementById("importBox");
+  try{
+    const d=JSON.parse(box.value.trim());
+    if(!d.entries && !d.experiments) throw 0;
+    Object.entries(d.entries||{}).forEach(([k,e])=>{
+      const mine=db.entries[k];
+      if(!mine || (e.updated||0)>(mine.updated||0)) db.entries[k]=e;
+    });
+    const ids=new Set(db.experiments.map(x=>x.id));
+    (d.experiments||[]).forEach(x=>{ if(!ids.has(x.id)) db.experiments.push(x); });
+    persist(); box.value=""; toast("Backup restored"); renderToday();
+  }catch(e){ toast("That doesn't look like a Spark backup"); }
+}
+
+/* ---------- NAV ---------- */
+let view="today";
+function go(v){
+  view=v;
+  ["today","patterns","exp","guide"].forEach(x=>document.getElementById("v-"+x).classList.toggle("hidden",x!==v));
+  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
+  if(v==="today") renderToday();
+  if(v==="patterns") renderPatterns();
+  if(v==="exp") renderExp();
+  window.scrollTo(0,0);
+}
+window.handleBack=function(){
+  if(view!=="today"){ go("today"); return true; }
+  if(cur!==todayKey()){ cur=todayKey(); renderToday(); return true; }
+  return false;
+};
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden){ clearTimeout(saveTimer); persist(); }
+  else if(lastToday!==todayKey()){ if(cur===lastToday) cur=todayKey(); lastToday=todayKey(); if(view==="today") renderToday(); }
+});
+
+/* ---------- WEB APP: install + backup nudges ---------- */
+const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone===true;
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform==="MacIntel" && navigator.maxTouchPoints>1);
+let deferredInstall=null;
+function show(id,on){document.getElementById(id).classList.toggle("hidden",!on)}
+function dismissBanner(id,silent){
+  show(id,false); db.dismissed=db.dismissed||{}; db.dismissed[id]=Date.now(); if(!silent) persist();
+}
+function recentlyDismissed(id,days){return db.dismissed && db.dismissed[id] && Date.now()-db.dismissed[id] < days*86400000}
+function doInstall(){ if(deferredInstall){ deferredInstall.prompt(); deferredInstall=null; } show("installBanner",false); }
+window.addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); deferredInstall=e; if(!isStandalone && !recentlyDismissed("installBanner",7)) show("installBanner",true); });
+function renderLastExport(){
+  const el=document.getElementById("lastExport"); if(!el) return;
+  el.textContent = db.lastExport ? "Last backup: "+new Date(db.lastExport).toLocaleDateString(undefined,{day:"numeric",month:"long",year:"numeric"}) : "No backup exported yet.";
+}
+function checkBanners(){
+  if(window.Android) return;
+  if(isIOS && !isStandalone && !recentlyDismissed("iosBanner",3)) show("iosBanner",true);
+  const days=Object.keys(db.entries).length;
+  const since=db.lastExport ? (Date.now()-db.lastExport)/86400000 : Infinity;
+  if(days>=5 && since>14 && !recentlyDismissed("backupBanner",3)) show("backupBanner",true);
+}
+if(!window.Android && "serviceWorker" in navigator && location.protocol.startsWith("http")){
+  navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+if(navigator.storage && navigator.storage.persist){ navigator.storage.persist().catch(()=>{}); }
+
+load(); buildToday(); renderToday(); renderLastExport(); checkBanners();
+</script>
+</body>
+</html>
